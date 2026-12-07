@@ -309,7 +309,7 @@ a {
 .hero-subtitle {
   font-size: 1.02rem;
   color: var(--ink-secondary);
-  max-width: 520px;
+  max-width: 540px;
   margin-bottom: 2.4rem;
 }
 
@@ -472,7 +472,7 @@ a {
 
 .section-title-group p {
   color: var(--ink-secondary);
-  max-width: 700px;
+  max-width: 720px;
 }
 
 .zone-white-surface .section-title-group p {
