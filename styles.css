@@ -4,6 +4,10 @@
   --bg-paper: #141311;
   --surface-card: #191816;
   --surface-elevated: #201E1B;
+  --paper-accent: #F3EFE6;
+  --paper-accent-deep: #E5DFD3;
+  --paper-ink-dark: #141311;
+  --paper-ink-muted: #5C574F;
   --ink-primary: #F3EFE6;
   --ink-secondary: #B5AFA4;
   --ink-muted: #7D786F;
@@ -418,57 +422,89 @@ a {
   max-width: 660px;
 }
 
-/* APARTADO I: GALERÍA DE TRABAJO (FOTOGRAFÍAS GRANDES PARA VER DETALLE) */
+/* APARTADO I: POLAROIDS DE TRABAJO (UN POCO MENOS DE 1/4 MÁS PEQUEÑAS + PAPEL BLANCO ROTO) */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2.25rem;
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  gap: 2.1rem;
+  justify-items: center;
 }
 
-.gallery-item {
+.polaroid-card {
   position: relative;
-  background: var(--surface-card);
-  border: 1px solid var(--line-subtle);
-  overflow: hidden;
-  cursor: zoom-in;
-  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.gallery-item:hover {
-  transform: translateY(-6px);
-  border-color: var(--line-strong);
-  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.55);
-}
-
-.gallery-item img {
   width: 100%;
-  aspect-ratio: 4 / 4.4;
+  max-width: 295px; /* ~22% más contenida que las fotos grandes anteriores */
+  background-color: var(--paper-accent);
+  color: var(--paper-ink-dark);
+  padding: 13px 13px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.68), inset 0 0 28px rgba(0, 0, 0, 0.05);
+  cursor: zoom-in;
+  overflow: hidden;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
+}
+
+/* Textura de fibra de papel clara sobre la cartulina tipo Polaroid */
+.polaroid-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.24;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='polPaper'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.06 0.42' numOctaves='3' seed='19' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23polPaper)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  z-index: 2;
+}
+
+.polaroid-card:hover {
+  transform: translateY(-7px) rotate(var(--polaroid-tilt, 0deg)) scale(1.02);
+  box-shadow: 0 26px 46px rgba(0, 0, 0, 0.78);
+}
+
+.polaroid-photo {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-dark);
+  border: 1px solid rgba(20, 19, 17, 0.16);
+  overflow: hidden;
+}
+
+.polaroid-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 4.3;
   object-fit: cover;
-  filter: grayscale(20%) contrast(108%);
+  filter: grayscale(18%) contrast(108%);
   transition: transform 0.55s ease, filter 0.4s ease;
 }
 
-.gallery-item:hover img {
-  transform: scale(1.03);
+.polaroid-card:hover .polaroid-photo img {
+  transform: scale(1.04);
   filter: grayscale(0%) contrast(110%);
 }
 
-.gallery-item figcaption {
+.polaroid-card figcaption {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.25rem;
-  font-size: 0.88rem;
-  color: var(--ink-secondary);
-  border-top: 1px solid var(--line-subtle);
-  background: rgba(10, 10, 10, 0.82);
-}
-
-.gallery-item figcaption span {
+  align-items: baseline;
+  padding: 0.9rem 0.25rem 0.1rem;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.15rem;
-  color: var(--ink-primary);
+  font-size: 1.05rem;
+  color: var(--paper-ink-muted);
+  border-top: 1px solid rgba(20, 19, 17, 0.12);
+  margin-top: 0.75rem;
+  background: transparent;
+}
+
+.polaroid-card figcaption span {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--paper-ink-dark);
 }
 
 /* APARTADO II: COLLAGE COMPACTO TIPO PUZLE SIN HUECOS VACÍOS */
@@ -576,16 +612,18 @@ a {
 
 .about-photo-frame {
   margin: 0 0 1.6rem;
-  background: var(--surface-card);
-  border: 1px solid var(--line-subtle);
-  padding: 10px;
+  background: var(--paper-accent);
+  color: var(--paper-ink-dark);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 12px 12px 18px;
   cursor: zoom-in;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
   transition: border-color 0.3s ease, transform 0.3s ease;
 }
 
 .about-photo-frame:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-3px);
+  border-color: var(--ink-primary);
+  transform: translateY(-4px) rotate(-0.8deg);
 }
 
 .about-photo-frame img {
@@ -596,11 +634,11 @@ a {
 }
 
 .about-photo-frame figcaption {
-  padding-top: 0.7rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
+  padding-top: 0.8rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--paper-ink-muted);
 }
 
 .about-process h3 {
@@ -831,7 +869,8 @@ a {
   max-height: 76vh;
   max-width: 78vw;
   object-fit: contain;
-  border: 1px solid var(--line-strong);
+  border: 10px solid var(--paper-accent);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
   touch-action: pan-y;
 }
 
@@ -922,12 +961,14 @@ a {
   background: var(--ink-primary);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
   .gallery-grid {
-    grid-template-columns: 1fr;
-    gap: 1.6rem;
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+    gap: 1.75rem;
   }
+}
 
+@media (max-width: 860px) {
   .section-banner,
   .about-layout,
   .footer-grid,
@@ -977,6 +1018,22 @@ a {
 }
 
 @media (max-width: 600px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .polaroid-card {
+    max-width: none;
+    padding: 9px 9px 14px;
+  }
+
+  .polaroid-card figcaption {
+    font-size: 0.88rem;
+    padding-top: 0.6rem;
+    margin-top: 0.5rem;
+  }
+
   .puzzle-collage {
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
