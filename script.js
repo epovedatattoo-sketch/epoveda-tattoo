@@ -47,28 +47,101 @@ document.addEventListener('DOMContentLoaded', () => {
     revealItems.forEach(el => el.classList.add('visible'));
   }
 
-  // Lightbox para trabajos, diseños flash y retrato en Quién soy
+  // Lightbox con navegación en carrusel y gesto táctil
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxCounter = document.getElementById('lightboxCounter');
   const lightboxClose = document.getElementById('lightboxClose');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
 
-  document.querySelectorAll('.gallery-item, .flash-card, .puzzle-piece, .about-photo-frame').forEach(card => {
-    card.addEventListener('click', () => {
-      const img = card.querySelector('img');
-      if (!img) return;
-      lightboxImg.src = img.src;
-      lightboxImg.alt = img.alt;
-      lightboxCaption.textContent = card.dataset.caption || '';
+  const galleryCards = Array.from(
+    document.querySelectorAll('.gallery-item, .flash-card, .puzzle-piece, .about-photo-frame')
+  );
+
+  let currentIndex = 0;
+
+  function renderLightboxItem(index) {
+    if (!galleryCards.length) return;
+    currentIndex = (index + galleryCards.length) % galleryCards.length;
+    const card = galleryCards[currentIndex];
+    const img = card.querySelector('img');
+    if (!img) return;
+
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt;
+    lightboxCaption.textContent = card.dataset.caption || '';
+    if (lightboxCounter) {
+      lightboxCounter.textContent = `${currentIndex + 1} / ${galleryCards.length}`;
+    }
+  }
+
+  function openLightboxAt(index) {
+    renderLightboxItem(index);
+    if (lightbox) {
       lightbox.classList.add('active');
-    });
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeLightbox() {
+    if (lightbox) {
+      lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  galleryCards.forEach((card, idx) => {
+    card.addEventListener('click', () => openLightboxAt(idx));
   });
 
-  if (lightboxClose && lightbox) {
-    lightboxClose.addEventListener('click', () => lightbox.classList.remove('active'));
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox) lightbox.classList.remove('active');
+  if (lightboxPrev) {
+    lightboxPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderLightboxItem(currentIndex - 1);
     });
+  }
+
+  if (lightboxNext) {
+    lightboxNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderLightboxItem(currentIndex + 1);
+    });
+  }
+
+  if (lightboxClose && lightbox) {
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // Navegación con teclado (flechas y Escape)
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || !lightbox.classList.contains('active')) return;
+    if (e.key === 'ArrowLeft') renderLightboxItem(currentIndex - 1);
+    if (e.key === 'ArrowRight') renderLightboxItem(currentIndex + 1);
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Deslizar horizontalmente con dedo en pantalla táctil
+  let touchStartX = 0;
+  if (lightboxImg) {
+    lightboxImg.addEventListener('touchstart', (e) => {
+      if (e.changedTouches.length) {
+        touchStartX = e.changedTouches[0].clientX;
+      }
+    }, { passive: true });
+
+    lightboxImg.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diffX) > 45) {
+        if (diffX < 0) renderLightboxItem(currentIndex + 1);
+        else renderLightboxItem(currentIndex - 1);
+      }
+    }, { passive: true });
   }
 
   // Modal Política de Privacidad
