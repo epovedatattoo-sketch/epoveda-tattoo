@@ -95,13 +95,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Chips rápidos para zona y tamaño
+  // Chips rápidos para zona / domicilio y tamaño
   document.querySelectorAll('.quick-chips').forEach(group => {
     const targetInput = document.getElementById(group.dataset.target);
     if (!targetInput) return;
     group.querySelectorAll('.chip-btn').forEach(chip => {
       chip.addEventListener('click', () => {
-        targetInput.value = chip.dataset.value;
+        const current = targetInput.value.trim();
+        if (!current) {
+          targetInput.value = chip.dataset.value;
+        } else if (!current.toLowerCase().includes(chip.dataset.value.toLowerCase())) {
+          targetInput.value = `${current}, ${chip.dataset.value}`;
+        }
         targetInput.focus();
       });
     });
@@ -234,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `Hola Eric, me gustaría pedir cita para un tatuaje:\n\n` +
            `• Nombre: ${nombre}\n` +
            `• Tipo: ${tipo}\n` +
-           `• Zona: ${zona}\n` +
+           `• Zona / Modalidad: ${zona}\n` +
            `• Tamaño aprox.: ${tamano}\n` +
            `• Idea / Flash: ${idea}\n` +
            `• Disponibilidad: ${disponibilidad}`;
