@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxNext = document.getElementById('lightboxNext');
 
   const galleryCards = Array.from(
-    document.querySelectorAll('.hero-identity-card, .gallery-item, .flash-card, .puzzle-piece, .about-photo-frame')
+    document.querySelectorAll('.hero-identity-clean, .gallery-item, .flash-card, .puzzle-piece, .about-photo-frame')
   );
 
   let currentIndex = 0;
