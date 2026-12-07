@@ -5,6 +5,15 @@ document.addEventListener('DOMContentLoaded', () => {
     yearEl.textContent = new Date().getFullYear();
   }
 
+  // Barra de progreso de lectura
+  const scrollProgress = document.getElementById('scrollProgress');
+  function updateScrollProgress() {
+    if (!scrollProgress) return;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    scrollProgress.style.width = `${pct}%`;
+  }
+
   // Menú móvil
   const menuToggle = document.getElementById('menuToggle');
   const navLinks = document.getElementById('navLinks');
@@ -21,14 +30,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Efecto parallax suave en la fotografía de fondo flash-2.jpg
   const heroBg = document.getElementById('heroBg');
-  if (heroBg) {
-    window.addEventListener('scroll', () => {
-      const scrollY = window.scrollY;
-      if (scrollY < 900) {
-        heroBg.style.transform = `scale(1.04) translateY(${scrollY * 0.14}px)`;
-      }
-    }, { passive: true });
-  }
+  window.addEventListener('scroll', () => {
+    updateScrollProgress();
+    const scrollY = window.scrollY;
+    if (heroBg && scrollY < 900) {
+      heroBg.style.transform = `scale(1.04) translateY(${scrollY * 0.14}px)`;
+    }
+  }, { passive: true });
+  updateScrollProgress();
 
   // Aparición dinámica de apartados al hacer scroll
   const revealItems = document.querySelectorAll('.reveal');
@@ -46,6 +55,57 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     revealItems.forEach(el => el.classList.add('visible'));
   }
+
+  // Filtros interactivos en "Mi trabajo"
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const workCards = Array.from(document.querySelectorAll('.gallery-grid .gallery-item'));
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.filter;
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      workCards.forEach(card => {
+        const matches = selected === 'all' || card.dataset.category === selected;
+        card.classList.toggle('is-hidden', !matches);
+      });
+    });
+  });
+
+  // Selección rápida de un diseño Flash hacia el formulario de reserva
+  const tipoSelect = document.getElementById('tipo');
+  const ideaTextarea = document.getElementById('idea');
+  const reservaSection = document.getElementById('reserva');
+
+  document.querySelectorAll('.flash-pick-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const code = btn.dataset.flashCode;
+      if (tipoSelect) tipoSelect.value = 'Diseño disponible (Flash)';
+      if (ideaTextarea) {
+        const current = ideaTextarea.value.trim();
+        if (!current.includes(code)) {
+          ideaTextarea.value = current ? `${code} — ${current}` : `Me interesa reservar el diseño ${code}.`;
+        }
+      }
+      if (reservaSection) {
+        reservaSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Chips rápidos para zona y tamaño
+  document.querySelectorAll('.quick-chips').forEach(group => {
+    const targetInput = document.getElementById(group.dataset.target);
+    if (!targetInput) return;
+    group.querySelectorAll('.chip-btn').forEach(chip => {
+      chip.addEventListener('click', () => {
+        targetInput.value = chip.dataset.value;
+        targetInput.focus();
+      });
+    });
+  });
 
   // Lightbox con navegación en carrusel y gesto táctil
   const lightbox = document.getElementById('lightbox');
