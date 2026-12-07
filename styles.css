@@ -367,7 +367,7 @@ a {
   max-width: 580px;
 }
 
-/* APARTADO I: GALERÍA DE TRABAJO (trabajo-(número)) */
+/* APARTADO I: GALERÍA DE TRABAJO (trabajo-1 a trabajo-13) */
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -419,7 +419,7 @@ a {
   color: var(--ink-primary);
 }
 
-/* APARTADO II: COLLAGE TIPO PUZLE DE DISEÑOS DISPONIBLES */
+/* APARTADO II: COLLAGE TIPO PUZLE DE DISEÑOS DISPONIBLES (flash-1 a flash-11) */
 .puzzle-collage {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
