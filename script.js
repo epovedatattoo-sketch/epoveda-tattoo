@@ -224,25 +224,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Formulario de Reserva -> WhatsApp o Email
+  // Formulario de Reserva -> WhatsApp o Email directo con Formspree
   const bookingForm = document.getElementById('bookingForm');
   const sendEmailBtn = document.getElementById('sendEmailBtn');
+  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xeakodlz';
 
-  function buildMessage() {
-    const nombre = document.getElementById('nombre').value.trim();
-    const tipo = document.getElementById('tipo').value;
-    const zona = document.getElementById('zona').value.trim();
-    const tamano = document.getElementById('tamano').value.trim();
-    const idea = document.getElementById('idea').value.trim();
-    const disponibilidad = document.getElementById('disponibilidad').value.trim() || 'Flexible';
+  function getFormData() {
+    return {
+      nombre: document.getElementById('nombre').value.trim(),
+      tipo: document.getElementById('tipo').value,
+      zona: document.getElementById('zona').value.trim(),
+      tamano: document.getElementById('tamano').value.trim(),
+      idea: document.getElementById('idea').value.trim(),
+      disponibilidad: document.getElementById('disponibilidad').value.trim() || 'Flexible'
+    };
+  }
 
+  function buildMessage(datos = getFormData()) {
     return `Hola Eric, me gustaría pedir cita para un tatuaje:\n\n` +
-           `• Nombre: ${nombre}\n` +
-           `• Tipo: ${tipo}\n` +
-           `• Zona / Modalidad: ${zona}\n` +
-           `• Tamaño aprox.: ${tamano}\n` +
-           `• Idea / Flash: ${idea}\n` +
-           `• Disponibilidad: ${disponibilidad}`;
+           `• Nombre: ${datos.nombre}\n` +
+           `• Tipo: ${datos.tipo}\n` +
+           `• Zona / Modalidad: ${datos.zona}\n` +
+           `• Tamaño aprox.: ${datos.tamano}\n` +
+           `• Idea / Flash: ${datos.idea}\n` +
+           `• Disponibilidad: ${datos.disponibilidad}`;
   }
 
   if (bookingForm) {
@@ -254,11 +259,41 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (sendEmailBtn && bookingForm) {
-    sendEmailBtn.addEventListener('click', () => {
+    sendEmailBtn.addEventListener('click', async () => {
       if (!bookingForm.reportValidity()) return;
-      const subject = encodeURIComponent('Solicitud de cita de tatuaje - Web');
-      const body = encodeURIComponent(buildMessage());
-      window.location.href = `mailto:epovedatattoo@gmail.com?subject=${subject}&body=${body}`;
+
+      const datos = getFormData();
+      const originalText = sendEmailBtn.textContent;
+      sendEmailBtn.disabled = true;
+      sendEmailBtn.textContent = 'Enviando...';
+
+      try {
+        const response = await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            ...datos,
+            _subject: 'Solicitud de cita de tatuaje - Web',
+            mensaje: buildMessage(datos)
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('Error al enviar la solicitud a Formspree');
+        }
+
+        alert('Solicitud enviada por correo. Te responderé lo antes posible.');
+        bookingForm.reset();
+      } catch (error) {
+        console.error('Error al enviar por correo:', error);
+        alert('No se pudo enviar el correo en este momento. Puedes enviarlo por WhatsApp.');
+      } finally {
+        sendEmailBtn.disabled = false;
+        sendEmailBtn.textContent = originalText;
+      }
     });
   }
 });
