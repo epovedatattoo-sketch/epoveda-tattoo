@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     revealItems.forEach(el => el.classList.add('visible'));
   }
 
-  // Filtros interactivos en "Mi trabajo" (Fauna & Flora / Ilustrativo/Surrealismo / Tinta Roja)
+  // Filtros interactivos en "Mi trabajo" (Animales y Plantas / Ilustrativo/Surrealismo / Tinta Roja)
   const filterBtns = document.querySelectorAll('.filter-btn');
   const workCards = Array.from(document.querySelectorAll('.gallery-grid .gallery-item'));
 
